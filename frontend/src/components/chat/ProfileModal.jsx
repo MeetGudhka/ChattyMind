@@ -35,7 +35,7 @@ export default function ProfileModal({ isOpen, onClose, user, onUpdateUser }) {
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-md p-4 animate-fadeIn">
       <div
-        className="bg-[#1e293b] border border-white/10 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-scaleIn"
+        className="bg-[#1e293b] border border-white/10 w-full max-w-md rounded-3xl shadow-2xl overflow-y-auto max-h-[90vh] no-scrollbar animate-scaleIn"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">

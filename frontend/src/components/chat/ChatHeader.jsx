@@ -13,6 +13,7 @@ export default function ChatHeader({
   searchIndex,
   setSearchIndex,
   onMenuOpen,
+  onBack,
 }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchInputRef = useRef(null);
@@ -52,11 +53,11 @@ export default function ChatHeader({
 
         {/* Left: hamburger (mobile) + user info */}
         <div className="flex items-center gap-2 min-w-0">
-          {/* Hamburger — mobile only */}
+          {/* Hamburger / Back button — mobile only */}
           <button
-            onClick={onMenuOpen}
+            onClick={selectedUser ? onBack : onMenuOpen}
             className="md:hidden p-2 rounded-full text-white/65 hover:text-white hover:bg-white/10 transition-all shrink-0"
-            aria-label="Open contacts"
+            aria-label={selectedUser ? "Back to contacts" : "Open contacts"}
           >
             {selectedUser ? <ArrowLeft className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

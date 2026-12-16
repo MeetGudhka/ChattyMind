@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Search, MessageSquare, Settings, LogOut, X } from 'lucide-react';
 import axios from 'axios';
 
-export default function Sidebar({ setAuth, user, onSelectUser, unreadCounts = {}, onlineUsers = [], onSettings, isOpen, onClose }) {
+export default function Sidebar({ setAuth, user, onSelectUser, unreadCounts = {}, onlineUsers = [], onSettings, isOpen, onClose, selectedUser }) {
   const [users, setUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -37,7 +37,7 @@ export default function Sidebar({ setAuth, user, onSelectUser, unreadCounts = {}
   return (
     <>
       {/* Mobile backdrop */}
-      {isOpen && (
+      {isOpen && selectedUser && (
         <div
           className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden animate-fadeIn"
           onClick={onClose}
@@ -46,7 +46,7 @@ export default function Sidebar({ setAuth, user, onSelectUser, unreadCounts = {}
 
       <aside className={`
         fixed md:relative inset-y-0 left-0 z-50 md:z-auto
-        w-72 md:w-64
+        ${selectedUser ? 'w-72 md:w-64' : 'w-full md:w-64'}
         bg-[#080817]/95 md:bg-white/[0.02]
         backdrop-blur-3xl border-r border-white/10
         h-full flex flex-col shrink-0
@@ -60,9 +60,11 @@ export default function Sidebar({ setAuth, user, onSelectUser, unreadCounts = {}
             <MessageSquare className="w-6 h-6 text-primary animate-float shrink-0" />
             ChattyMind
           </h1>
-          <button onClick={onClose} className="md:hidden p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-all" aria-label="Close">
-            <X className="w-5 h-5" />
-          </button>
+          {selectedUser && (
+            <button onClick={onClose} className="md:hidden p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-all" aria-label="Close">
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Search */}

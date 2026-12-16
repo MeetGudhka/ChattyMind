@@ -8,7 +8,7 @@ import MediaModal from './chat/MediaModal';
 import ProfileModal from './chat/ProfileModal';
 import SettingsModal from './chat/SettingsModal';
 import { Send, Image as ImageIcon, Sparkles, Mic, MessageSquare, Globe, X, Loader2, Check, CheckCheck, Phone, Video, Info, FileText } from 'lucide-react';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef} from 'react';
 import axios from 'axios';
 
 export default function ChatLayout({ socket, user: initialUser, setAuth }) {
@@ -60,6 +60,32 @@ export default function ChatLayout({ socket, user: initialUser, setAuth }) {
 
   const [firstUnseenId, setFirstUnseenId] = useState(null);
   const firstUnseenRef = useRef(null);
+  const aiSuggestionsEnabled = user?.settings?.aiSuggestionsEnabled === true;
+  const [profileLoaded, setProfileLoaded] = useState(false);
+
+  useEffect(() => {
+  const fetchUserProfile = async () => {
+    try {
+      setProfileLoaded(false);
+
+      const { data } = await axios.get(
+        `${import.meta.env.VITE_BACKEND_URL}/api/users/profile/${currentUserId}`
+      );
+
+      setUser(data);
+      localStorage.setItem('user', JSON.stringify(data));
+      setProfileLoaded(true);
+
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+    }
+  };
+
+  if (currentUserId) {
+    fetchUserProfile();
+  }
+}, [currentUserId]);
+
 
   // ── Scroll to first unseen on load, then to bottom on new messages ────────
   useEffect(() => {
@@ -300,6 +326,11 @@ export default function ChatLayout({ socket, user: initialUser, setAuth }) {
 
   // ── AI Suggestions ────────────────────────────────────────────────────────
   const fetchSuggestions = async (draftText) => {
+    if (!profileLoaded || !aiSuggestionsEnabled) {
+  setSuggestions([]);
+  setIsSuggesting(false);
+  return;
+}
     try {
       const context = messages.slice(-3).map(m => ({
         sender: m.senderId === user.id ? 'User' : 'Other',
@@ -321,10 +352,15 @@ export default function ChatLayout({ socket, user: initialUser, setAuth }) {
   const handleTextChange = (e) => {
     const newText = e.target.value;
     setText(newText);
-
+    if (!aiSuggestionsEnabled) {
+    clearTimeout(aiDebounceRef.current);
+    setSuggestions([]);
+    setIsSuggesting(false);
+    return;
+  }
     if (aiDebounceRef.current) clearTimeout(aiDebounceRef.current);
 
-    if (newText.trim().length >= 3) {
+    if (profileLoaded && aiSuggestionsEnabled && newText.trim().length >= 3) {
       if (newText.trim() !== lastFetchedTextRef.current) {
         setSuggestions([]);
         setIsSuggesting(true);
@@ -554,11 +590,12 @@ export default function ChatLayout({ socket, user: initialUser, setAuth }) {
         unreadCounts={unreadCounts}
         onlineUsers={onlineUsers}
         onSettings={() => setIsSettingsModalOpen(true)}
-        isOpen={isSidebarOpen}
+        isOpen={isSidebarOpen || !selectedUser}
         onClose={() => setIsSidebarOpen(false)}
+        selectedUser={selectedUser}
       />
 
-      <div className="flex-1 flex relative overflow-hidden">
+      <div className={`flex-1 flex relative overflow-hidden ${selectedUser ? 'flex' : 'hidden md:flex'}`}>
         {/* Main Chat Column */}
         <div className="flex-1 flex flex-col min-w-0">
           <ChatHeader
@@ -573,6 +610,7 @@ export default function ChatLayout({ socket, user: initialUser, setAuth }) {
             searchIndex={searchIndex}
             setSearchIndex={setSearchIndex}
             onMenuOpen={() => setIsSidebarOpen(true)}
+            onBack={() => setSelectedUser(null)}
           />
 
           <ChatFeed
@@ -590,19 +628,21 @@ export default function ChatLayout({ socket, user: initialUser, setAuth }) {
             onSearchResults={setSearchResults}
           />
 
-          <AISuggestions
-            selectedUser={selectedUser}
-            text={text}
-            isSuggesting={isSuggesting}
-            suggestions={suggestions}
-            tone={tone}
-            setTone={setTone}
-            setIsSuggesting={setIsSuggesting}
-            fetchSuggestions={fetchSuggestions}
-            setText={setText}
-            setSuggestions={setSuggestions}
-            lastFetchedTextRef={lastFetchedTextRef}
-          />
+          {aiSuggestionsEnabled && (
+  <AISuggestions
+    selectedUser={selectedUser}
+    text={text}
+    isSuggesting={isSuggesting}
+    suggestions={suggestions}
+    tone={tone}
+    setTone={setTone}
+    setIsSuggesting={setIsSuggesting}
+    fetchSuggestions={fetchSuggestions}
+    setText={setText}
+    setSuggestions={setSuggestions}
+    lastFetchedTextRef={lastFetchedTextRef}
+  />
+)}
 
           <ChatInput
             user={user}

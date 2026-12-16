@@ -18,7 +18,7 @@ export default function AISuggestions({
   }
 
   return (
-    <div className="px-6 py-2 shrink-0 relative z-10 w-full animate-fadeInUp">
+    <div className="px-3 md:px-6 py-2 shrink-0 relative z-10 w-full animate-fadeInUp">
       <div className="bg-white/[0.03] backdrop-blur-3xl border border-white/10 rounded-3xl p-4 shadow-xl w-full">
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-xs font-bold text-primary tracking-wider flex items-center gap-1.5 uppercase drop-shadow-[0_0_8px_rgba(0,207,255,0.5)]">

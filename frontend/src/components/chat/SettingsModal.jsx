@@ -83,13 +83,6 @@ export default function SettingsModal({ isOpen, onClose, user, onUpdateUser }) {
             <User className="w-4 h-4" /> Profile & Privacy
             {activeTab === 'profile' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full animate-fadeIn" />}
           </button>
-          <button
-            onClick={() => setActiveTab('dashboard')}
-            className={`pb-3 text-sm font-bold transition-all relative whitespace-nowrap flex items-center gap-2 ${activeTab === 'dashboard' ? 'text-secondary' : 'text-white/45 hover:text-white/70'}`}
-          >
-            <LayoutDashboard className="w-4 h-4" /> AI Insights
-            {activeTab === 'dashboard' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-secondary rounded-full animate-fadeIn" />}
-          </button>
         </div>
 
         {/* Body */}

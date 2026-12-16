@@ -79,7 +79,7 @@ export default function ChatFeed({
   }, [searchIndex, searchResults]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-4" onClick={closeMenu}>
+    <div className="flex-1 overflow-y-auto p-3 md:p-6 space-y-4" onClick={closeMenu}>
       {!selectedUser ? (
         <div className="flex flex-col items-center justify-center h-full text-textSecondary/70 animate-fadeInUp">
           <MessageSquare className="w-12 h-12 mb-4 opacity-50 animate-float" />
