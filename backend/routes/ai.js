@@ -16,16 +16,17 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "dummy_key");
 // Helper function to sequentially try models if one hits a quota limit or region restriction
 async function generateWithFallback(prompt, temperature = 0.7, isJson = false) {
   const models = [
-    'gemini-2.5-flash',
-    'gemini-3.1-flash-lite'
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3.1-flash-lite',
   ];
   let lastError;
-  
+
   for (const modelName of models) {
     try {
       console.log("Using Gemini model:", modelName);
       const model = genAI.getGenerativeModel({ model: modelName });
-      
+
       const config = { temperature };
       if (isJson) config.responseMimeType = "application/json";
 
@@ -33,7 +34,7 @@ async function generateWithFallback(prompt, temperature = 0.7, isJson = false) {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: config
       });
-      
+
       return result.response.text().trim();
     } catch (error) {
       console.error("Full Gemini Error:", error);
@@ -41,7 +42,7 @@ async function generateWithFallback(prompt, temperature = 0.7, isJson = false) {
       // Continue to the next model in the array
     }
   }
-  
+
   console.error('[AI Error] All fallback models failed. Last error:', lastError?.message);
   throw lastError; // If all models fail, throw the final error
 }
@@ -193,7 +194,7 @@ router.post('/analyze-persona', async (req, res) => {
     const { userId } = req.body;
     const Message = mongoose.model('Message');
     const userObjectId = new mongoose.Types.ObjectId(userId);
-    
+
     // Fetch last 50 sent messages for analysis
     const sentMessages = await Message.find({ senderId: userObjectId })
       .sort({ createdAt: -1 })
@@ -201,9 +202,9 @@ router.post('/analyze-persona', async (req, res) => {
       .select('text');
 
     if (!sentMessages || sentMessages.length < 5) {
-      return res.status(200).json({ 
+      return res.status(200).json({
         error: "Not enough messages sent yet to build a persona profile. Keep chatting!",
-        persona: null 
+        persona: null
       });
     }
 
@@ -238,7 +239,7 @@ IMPORTANT: Your response must be NOTHING BUT a raw JSON object with this exact s
 
     const responseText = await generateWithFallback(prompt, 0.4, true);
     const analysis = JSON.parse(responseText);
-    
+
     res.status(200).json(analysis);
   } catch (error) {
     console.error("[AI Route Error] /analyze-persona route failed:", error.message);
